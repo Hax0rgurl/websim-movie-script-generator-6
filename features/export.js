@@ -14,7 +14,8 @@ export async function exportPitchDeck({
   finalScript,
   minutes,
   imageBlobs,
-  setImageBlobs
+  setImageBlobs,
+  includeVideo = false
 }) {
   const JSZip = window.JSZip;
   const zip = new JSZip();
@@ -33,11 +34,26 @@ export async function exportPitchDeck({
   });
   const aiSummary = (completionSummary.content || '').trim();
 
+  const allShots = minutes.filter(Boolean).flatMap(m => m.shots || []).filter(s => s.imageUrl);
+  
   let deckHTML = `
 <!DOCTYPE html>
 <html>
 <head>
     <title>${displayTitle} - Pitch Deck</title>
+    ${includeVideo ? `<script type="importmap">
+    {
+        "imports": {
+            "react": "https://esm.sh/react@18.3.1?dev",
+            "react-dom": "https://esm.sh/react-dom@18.3.1?dev",
+            "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?dev",
+            "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime?dev",
+            "remotion": "https://esm.sh/remotion@4.0.350?external=react,react-dom&dev",
+            "@remotion/player": "https://esm.sh/@remotion/player@4.0.350?external=react,react-dom&dev",
+            "@websim/remotion/player": "https://esm.websim.com/@websim/remotion/player"
+        }
+    }
+    </script>` : ''}
     <style>
         :root {
             --primary-color: #ff006e;
@@ -247,7 +263,110 @@ export async function exportPitchDeck({
             color: var(--success-color);
             margin-bottom: 10px;
         }
+        
+        .video-container {
+            margin: 40px 0;
+            border: 2px solid var(--neon-cyan);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+        }
+        
+        .toggle-prompts-btn {
+            background: var(--neon-cyan);
+            color: #000;
+            border: none;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        
+        .toggle-prompts-btn:hover {
+            background: var(--neon-pink);
+            color: #fff;
+        }
+        
+        .shot-prompt.hidden {
+            display: none;
+        }
     </style>
+    ${includeVideo ? `<script type="module">
+        import React from 'react';
+        import { createRoot } from 'react-dom/client';
+        import { Player } from '@websim/remotion/player';
+        import { Img, AbsoluteFill, useCurrentFrame, interpolate, Sequence } from 'remotion';
+        
+        const StoryboardComposition = ({ shots }) => {
+          const fps = 30;
+          const durationPerShot = fps * 4;
+          const transitionDuration = Math.floor(fps * 0.6);
+          const frame = useCurrentFrame();
+
+          return React.createElement(AbsoluteFill, { style: { backgroundColor: '#000' } },
+            shots.map((shot, idx) => {
+              const shotStart = idx > 0 ? (idx * durationPerShot) - (idx * transitionDuration) : 0;
+              const localFrame = frame - shotStart;
+              
+              const motion = { from: { scale: 1.0, x: 0.5, y: 0.5 }, to: { scale: 1.15, x: 0.5, y: 0.45 } };
+              
+              const scale = interpolate(localFrame, [0, durationPerShot], [motion.from.scale, motion.to.scale], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+              const x = interpolate(localFrame, [0, durationPerShot], [motion.from.x, motion.to.x], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+              const y = interpolate(localFrame, [0, durationPerShot], [motion.from.y, motion.to.y], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+              
+              let opacity = 1;
+              if (idx > 0 && localFrame < transitionDuration) {
+                opacity = interpolate(localFrame, [0, transitionDuration], [0, 1]);
+              }
+              if (idx < shots.length - 1 && localFrame > durationPerShot - transitionDuration) {
+                opacity = interpolate(localFrame, [durationPerShot - transitionDuration, durationPerShot], [1, 0]);
+              }
+              
+              const transformX = (x - 0.5) * 100;
+              const transformY = (y - 0.5) * 100;
+
+              return React.createElement(Sequence, { key: idx, from: shotStart, durationInFrames: durationPerShot + transitionDuration },
+                React.createElement(AbsoluteFill, { style: { opacity, justifyContent: 'center', alignItems: 'center', overflow: 'hidden', backgroundColor: '#000' } },
+                  React.createElement(AbsoluteFill, { style: { transform: \`scale(\${scale}) translate(\${transformX}%, \${transformY}%)\`, display: 'flex', justifyContent: 'center', alignItems: 'center' } },
+                    React.createElement(Img, { src: shot.imageUrl, style: { width: '100%', height: '100%', objectFit: 'cover' } })
+                  )
+                )
+              );
+            })
+          );
+        };
+        
+        const allShotsData = ${JSON.stringify(allShots.map((s, i) => ({ imageUrl: `images/image_${i + 1}.jpg` })))};
+        const totalFrames = allShotsData.length * (30 * 4) - (allShotsData.length - 1) * Math.floor(30 * 0.6);
+        
+        const root = createRoot(document.getElementById('video-player'));
+        root.render(React.createElement(Player, {
+          component: StoryboardComposition,
+          inputProps: { shots: allShotsData },
+          durationInFrames: totalFrames,
+          fps: 30,
+          compositionWidth: 1920,
+          compositionHeight: 1080,
+          controls: true,
+          style: { width: '100%', height: '100%' }
+        }));
+        
+        function togglePrompts() {
+          const prompts = document.querySelectorAll('.shot-prompt');
+          prompts.forEach(p => p.classList.toggle('hidden'));
+          const btn = document.querySelector('.toggle-prompts-btn');
+          const isHidden = prompts[0]?.classList.contains('hidden');
+          btn.textContent = isHidden ? 'Show Prompts' : 'Hide Prompts';
+        }
+        window.togglePrompts = togglePrompts;
+    </script>` : `<script>
+        function togglePrompts() {
+          const prompts = document.querySelectorAll('.shot-prompt');
+          prompts.forEach(p => p.classList.toggle('hidden'));
+          const btn = document.querySelector('.toggle-prompts-btn');
+          const isHidden = prompts[0]?.classList.contains('hidden');
+          btn.textContent = isHidden ? 'Show Prompts' : 'Hide Prompts';
+        }
+    </script>`}
 </head>
 <body>
     <div class="title-page">
@@ -259,6 +378,11 @@ export async function exportPitchDeck({
     </div>
     <h2>Summary</h2>
     <div class="script"><p>${aiSummary}</p></div>
+    
+    ${includeVideo ? `<h2>Final Film</h2>
+    <div class="video-container">
+        <div id="video-player" style="width: 100%; aspect-ratio: 16/9;"></div>
+    </div>` : ''}
 `;
 
   // Add character profiles
@@ -281,6 +405,11 @@ export async function exportPitchDeck({
 
     deckHTML += `</div>
 `;
+  }
+
+  // Add toggle button before storyboard
+  if (minutes.some(m => m?.shots?.some(s => s.prompt))) {
+    deckHTML += `<button class="toggle-prompts-btn" onclick="togglePrompts()">Hide Prompts</button>`;
   }
 
   // Add shot details

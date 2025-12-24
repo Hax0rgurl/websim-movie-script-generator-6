@@ -466,12 +466,13 @@ export function useAppLogic() {
     input.click();
   };
 
-  const exportPitchDeck = async () => {
+  const exportPitchDeck = async (includeVideoParam) => {
     setLoading(true); showProgress('Packaging pitch deck...', 10);
     try {
       await exportDeck({
         movieTitle, plot, genreIdea, eraSetting, photoStyle, minutesToExtract,
-        characterProfiles, extrasProfiles, finalScript, minutes, imageBlobs
+        characterProfiles, extrasProfiles, finalScript, minutes, imageBlobs, setImageBlobs,
+        includeVideo: includeVideoParam
       });
       showProgress('Download ready', 100); hideProgress();
     } catch (e) {
@@ -495,6 +496,9 @@ export function useAppLogic() {
   const canProceedToScript = characterProfiles.length > 0;
   const canProceedToMinutes = finalScript && characterProfiles.length > 0;
 
+  const [includeVideo, setIncludeVideo] = useState(false);
+  const [showPrompts, setShowPrompts] = useState(true);
+
   return {
     state: {
       movieTitle, plot, genreIdea, eraSetting, photoStyle, minutesToExtract,
@@ -502,7 +506,7 @@ export function useAppLogic() {
       loading, characterLoading, scriptLoading, minuteLoading, currentMinute, step,
       regeneratingShot, regeneratingCharacter, generatingAvatar,
       progress, videoMinute, showingVideo, playingShot, editingPrompt, logs,
-      canProceedToCharacters, canProceedToScript, canProceedToMinutes
+      canProceedToCharacters, canProceedToScript, canProceedToMinutes, includeVideo, showPrompts
     },
     setters: {
       setMovieTitle, setPlot, setGenreIdea, setEraSetting, setPhotoStyle, setMinutesToExtract,
@@ -510,7 +514,7 @@ export function useAppLogic() {
     },
     actions: {
       generateCharacterProfiles, generateScript, generateMinute, generateRemainingMinutes, regenerateShot,
-      exportPitchDeck, handleUploadFaceRef, openPromptEditor, generateVideo, generateAllVideosForMinute
+      exportPitchDeck: () => exportPitchDeck(includeVideo), handleUploadFaceRef, openPromptEditor, generateVideo, generateAllVideosForMinute
     }
   };
 }

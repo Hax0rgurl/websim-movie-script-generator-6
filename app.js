@@ -18,7 +18,8 @@ function MainApp() {
     loading, characterLoading, scriptLoading, minuteLoading, currentMinute, step,
     regeneratingShot, regeneratingCharacter, generatingAvatar,
     progress, videoMinute, showingVideo, playingShot, editingPrompt, logs,
-    canProceedToCharacters, canProceedToScript, canProceedToMinutes
+    canProceedToCharacters, canProceedToScript, canProceedToMinutes,
+    showPrompts, includeVideo
   } = state;
 
   return createElement('div', { className: 'container' },
@@ -202,17 +203,35 @@ function MainApp() {
           style: { background: 'var(--primary-color)' }
         }, minuteLoading ? 'Generating Sequence...' : 'Auto-Generate Remaining'),
         
-        minutes.filter(Boolean).length > 0 && createElement('button', {
-          onClick: actions.exportPitchDeck,
-          disabled: loading,
-          className: 'export-button'
-        }, loading ? 'Exporting...' : 'Download Pitch Deck')
+        minutes.filter(Boolean).length > 0 && createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'center' } },
+          createElement('label', { style: { color: 'var(--neon-cyan)', fontSize: '0.9rem', cursor: 'pointer' } },
+            createElement('input', {
+              type: 'checkbox',
+              checked: includeVideo,
+              onChange: (e) => setters.setIncludeVideo(e.target.checked),
+              style: { marginRight: '8px' }
+            }),
+            'Include Final Stitched Film'
+          ),
+          createElement('button', {
+            onClick: actions.exportPitchDeck,
+            disabled: loading,
+            className: 'export-button'
+          }, loading ? 'Exporting...' : 'Download Pitch Deck')
+        )
       )
     ),
 
     // Results
     minutes.filter(Boolean).length > 0 && createElement('div', { className: 'minutes-container' },
-      createElement('h2', null, 'Storyboard Results'),
+      createElement('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' } },
+        createElement('h2', null, 'Storyboard Results'),
+        createElement('button', {
+          onClick: () => setters.setShowPrompts(!showPrompts),
+          className: 'small-button',
+          style: { background: 'var(--neon-cyan)', color: '#000' }
+        }, showPrompts ? 'Hide Prompts' : 'Show Prompts')
+      ),
       minutes.map((minute, mIndex) =>
         minute && createElement('div', { key: mIndex, className: 'minute' },
           createElement('div', { className: 'minute-header', style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
@@ -245,7 +264,7 @@ function MainApp() {
                 shot.imageUrl 
                   ? createElement('div', null,
                       createElement('div', { className: 'shot-image' }, createElement('img', { src: shot.imageUrl })),
-                      shot.prompt && createElement('div', { className: 'shot-prompt' }, shot.prompt)
+                      showPrompts && shot.prompt && createElement('div', { className: 'shot-prompt' }, shot.prompt)
                     )
                   : createElement('div', { className: 'loading' }, '...')
               )
