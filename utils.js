@@ -102,6 +102,15 @@ export function getSceneKey(env) {
 
 export function buildCharacterSpec(c) {
   const p = c.physical || {}, cl = c.clothing || {};
+  
+  // Detect non-human characters
+  if (p.species || p.breed) {
+    return `Character: ${c.name}.
+Physical: SPECIES ${p.species || 'N/A'}; BREED ${p.breed || 'N/A'}; AGE ${p.age || 'N/A'}; SIZE ${p.size || 'N/A'}; COLORING ${p.coloring || 'N/A'}; MARKINGS ${p.markings || 'N/A'}; FEATURES ${p.features || 'N/A'}; BUILD ${p.build || 'N/A'}.
+Accessories/Clothing (LOCK – IMMUTABLE): ${cl.description || 'none'}.`;
+  }
+  
+  // Human characters
   return `Character: ${c.name}.
 Physical: AGE ${p.age || 'N/A'}; SEX ${p.sex || 'N/A'}; HAIR ${p.hair || 'N/A'}; EYES ${p.eyes || 'N/A'}; NOSE ${p.nose || 'N/A'}; MOUTH ${p.mouth || 'N/A'}; BODY ${p.body || 'N/A'}; TYPE ${p.bodyType || 'N/A'}.
 Clothing (WARDROBE LOCK – IMMUTABLE): SHIRT ${cl.shirtColor || 'N/A'} ${cl.shirtType || ''}; PANTS ${cl.pants || 'N/A'} ${cl.pantsColorTypeLength || ''}; SKIRT ${cl.skirt || 'N/A'} ${cl.skirtColor || ''} ${cl.skirtTypeLength || ''}; SHORTS ${cl.shorts || 'N/A'} ${cl.shortsType || ''} ${cl.shortsLength || ''}.`;

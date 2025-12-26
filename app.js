@@ -121,17 +121,27 @@ function MainApp() {
             createElement('div', { className: 'character-name' }, char.name),
             createElement('div', { className: 'character-detail' },
               createElement('strong', null, 'Physical: '),
-              char.physical ? [
-                char.physical.age && char.physical.age !== 'N/A' ? `${char.physical.age}yr` : null,
-                char.physical.sex && char.physical.sex !== 'N/A' ? char.physical.sex : null,
-                char.physical.hair && char.physical.hair !== 'N/A' ? char.physical.hair : null,
-                char.physical.eyes && char.physical.eyes !== 'N/A' ? char.physical.eyes : null,
-                char.physical.bodyType && char.physical.bodyType !== 'N/A' ? char.physical.bodyType : null
-              ].filter(Boolean).join(', ') : 'Details pending...'
+              char.physical ? (
+                char.physical.species 
+                  ? [
+                      char.physical.species && char.physical.species !== 'N/A' ? char.physical.species : null,
+                      char.physical.breed && char.physical.breed !== 'N/A' ? char.physical.breed : null,
+                      char.physical.age && char.physical.age !== 'N/A' ? `${char.physical.age}` : null,
+                      char.physical.coloring && char.physical.coloring !== 'N/A' ? char.physical.coloring : null,
+                      char.physical.size && char.physical.size !== 'N/A' ? char.physical.size : null
+                    ].filter(Boolean).join(', ')
+                  : [
+                      char.physical.age && char.physical.age !== 'N/A' ? `${char.physical.age}yr` : null,
+                      char.physical.sex && char.physical.sex !== 'N/A' ? char.physical.sex : null,
+                      char.physical.hair && char.physical.hair !== 'N/A' ? char.physical.hair : null,
+                      char.physical.eyes && char.physical.eyes !== 'N/A' ? char.physical.eyes : null,
+                      char.physical.bodyType && char.physical.bodyType !== 'N/A' ? char.physical.bodyType : null
+                    ].filter(Boolean).join(', ')
+              ) : 'Details pending...'
             ),
             createElement('div', { className: 'character-detail' },
-              createElement('strong', null, 'Wardrobe: '),
-              [
+              createElement('strong', null, char.physical?.species ? 'Accessories: ' : 'Wardrobe: '),
+              char.clothing?.description || [
                  (char.clothing?.shirtColor && char.clothing?.shirtColor !== 'N/A') ? `${char.clothing.shirtColor} ${char.clothing.shirtType || ''}` : null,
                  (char.clothing?.pants && char.clothing?.pants !== 'N/A') ? `${char.clothing.pants} ${char.clothing.pantsColorTypeLength || ''}` : null,
                  (char.clothing?.skirt && char.clothing?.skirt !== 'N/A') ? `${char.clothing.skirt} ${char.clothing.skirtColor || ''}` : null,

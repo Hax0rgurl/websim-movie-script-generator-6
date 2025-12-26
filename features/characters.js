@@ -38,14 +38,14 @@ export async function generateCharacterProfiles({
 
     systemPromptContent = `You are a world-class casting director and character designer. Your task is to **refine and enhance the profile for a specific character**, keeping their core identity intact.
 The output MUST be a JSON object with a "characters" array containing only this single character.
-CRITICAL: Do NOT change the character's name.
-For the character, provide:
-- name
-- physical: { age, sex, hair, eyes, nose, mouth, body, bodyType }
-- clothing: { shirtColor, shirtType, pants, pantsColorTypeLength, skirt, skirtColor, skirtTypeLength, shorts, shortsType, shortsLength } (use "N/A" when not worn)
-- personality
-- role
-Return ONLY the JSON.`;
+CRITICAL: Do NOT change the character's name or species/type.
+
+IMPORTANT: Adapt the schema to the character type:
+- For HUMAN characters: use physical { age, sex, hair, eyes, nose, mouth, body, bodyType }
+- For ANIMAL/NON-HUMAN characters: use physical { species, breed, age, size, coloring, markings, features, build }
+- For clothing: use { description } - simple text description or "none"
+
+Return ONLY the JSON with the character's enhanced profile.`;
 
     userPromptContent = `Movie: ${movieTitle}
 Plot: ${plot}
@@ -70,14 +70,19 @@ Make the new profile more detailed and visually descriptive. Do not change the n
 
     systemPromptContent = `You are a world-class casting director and character designer. Create hyper-detailed character profiles for a ${genreIdea} movie set in ${eraSetting}.
 Output MUST be {"characters":[...], "extras":[...]}.
+
+IMPORTANT: If characters are non-human (animals, creatures, fantasy beings, etc.), adapt the schema accordingly:
+- For HUMAN characters: use { age, sex, hair, eyes, nose, mouth, body, bodyType }
+- For ANIMAL/NON-HUMAN characters: use { species, breed, age, size, coloring, markings, features, build }
+
 For "characters": primary cast with:
  - name
- - physical: { age, sex, hair, eyes, nose, mouth, body, bodyType } with precise, immutable values. ALL FIELDS ARE REQUIRED. Use "N/A" only if absolutely necessary.
- - clothing: { shirtColor, shirtType, pants, pantsColorTypeLength, skirt, skirtColor, skirtTypeLength, shorts, shortsType, shortsLength }. ALL FIELDS REQUIRED. Use "N/A" if not worn.
+ - physical: appropriate fields based on character type (see above). Be precise and immutable.
+ - clothing: { description } - simple text description of any worn items, collars, accessories, or "none" if not applicable
  - personality
  - role
-For "extras": create 4-8 consistent, reusable extras labeled with unique names (e.g., "Bar Patron 1", "City Commuter 2") with the same physical/clothing schema; add field isExtra: true. Make them generic to the setting and lock wardrobe for continuity.
-CRITICAL: Use concrete specifics to ensure visual consistency. ALL physical and clothing fields must be present in the JSON. Return ONLY JSON.`;
+For "extras": create 4-8 consistent, reusable extras with the same schema; add field isExtra: true.
+CRITICAL: Use concrete specifics to ensure visual consistency. Adapt fields to the character type. Return ONLY JSON.`;
 
     userPromptContent = `Movie: ${movieTitle}
 Plot: ${plot}
