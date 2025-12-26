@@ -349,7 +349,7 @@ export async function exportPitchDeck({
           videoFolder.file(videoFileName, videoBlob);
           
           videoHTML += `
-        <video id="video-${i}" ${i === 0 ? 'controls autoplay' : ''} style="width:100%;max-width:1200px;display:${i === 0 ? 'block' : 'none'};border:2px solid var(--neon-cyan);box-shadow:0 0 30px rgba(0,255,255,0.3);margin:20px auto;">
+        <video id="video-${i}" preload="auto" ${i === 0 ? 'controls autoplay' : ''} style="width:100%;max-width:1200px;display:${i === 0 ? 'block' : 'none'};border:2px solid var(--neon-cyan);box-shadow:0 0 30px rgba(0,255,255,0.3);margin:20px auto;">
             <source src="videos/${videoFileName}" type="video/mp4">
         </video>
 `;
@@ -371,14 +371,26 @@ let currentVideo = 0;
 const totalVideos = ${videoShots.length};
 const videos = Array.from({length: totalVideos}, (_, i) => document.getElementById('video-' + i));
 
-function showVideo(index) {
-    videos.forEach((v, i) => {
-        if (v) {
-            v.style.display = i === index ? 'block' : 'none';
-            if (i === index) v.play();
-            else v.pause();
+async function showVideo(index) {
+    // First pause all videos
+    for (let i = 0; i < videos.length; i++) {
+        if (videos[i] && i !== index) {
+            videos[i].pause();
+            videos[i].style.display = 'none';
         }
-    });
+    }
+    
+    // Then show and play the current video
+    const currentVid = videos[index];
+    if (currentVid) {
+        currentVid.style.display = 'block';
+        try {
+            await currentVid.play();
+        } catch (e) {
+            console.log('Video play error:', e);
+        }
+    }
+    
     document.getElementById('shot-counter').textContent = 'Shot ' + (index + 1) + '/' + totalVideos;
 }
 
