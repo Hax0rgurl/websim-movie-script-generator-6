@@ -369,25 +369,36 @@ export async function exportPitchDeck({
 <script>
 let currentVideo = 0;
 const totalVideos = ${videoShots.length};
-const videos = Array.from({length: totalVideos}, (_, i) => document.getElementById('video-' + i));
 
-async function showVideo(index) {
-    // First pause all videos
-    for (let i = 0; i < videos.length; i++) {
-        if (videos[i] && i !== index) {
-            videos[i].pause();
-            videos[i].style.display = 'none';
+function getVideo(index) {
+    return document.getElementById('video-' + index);
+}
+
+function showVideo(index) {
+    // Hide and pause all other videos first
+    for (let i = 0; i < totalVideos; i++) {
+        const vid = getVideo(i);
+        if (vid && i !== index) {
+            vid.pause();
+            vid.currentTime = 0;
+            vid.style.display = 'none';
         }
     }
     
-    // Then show and play the current video
-    const currentVid = videos[index];
+    // Show and play current video
+    const currentVid = getVideo(index);
     if (currentVid) {
         currentVid.style.display = 'block';
-        try {
-            await currentVid.play();
-        } catch (e) {
-            console.log('Video play error:', e);
+        
+        // Wait for video to be ready before playing
+        if (currentVid.readyState >= 3) {
+            currentVid.play().catch(e => console.log('Play error:', e));
+        } else {
+            currentVid.addEventListener('canplay', function playOnce() {
+                currentVid.removeEventListener('canplay', playOnce);
+                currentVid.play().catch(e => console.log('Play error:', e));
+            });
+            currentVid.load();
         }
     }
     
@@ -404,16 +415,21 @@ document.getElementById('next-btn').onclick = () => {
     showVideo(currentVideo);
 };
 
-videos.forEach((video, index) => {
-    if (video) {
-        video.onended = () => {
-            if (index < totalVideos - 1) {
-                currentVideo = index + 1;
+// Set up auto-advance when videos end
+for (let i = 0; i < totalVideos; i++) {
+    const vid = getVideo(i);
+    if (vid) {
+        vid.addEventListener('ended', function() {
+            if (currentVideo === i && i < totalVideos - 1) {
+                currentVideo = i + 1;
                 showVideo(currentVideo);
             }
-        };
+        });
     }
-});
+}
+
+// Initialize first video after slight delay to ensure DOM ready
+setTimeout(() => showVideo(0), 100);
 </script>
 `;
       
