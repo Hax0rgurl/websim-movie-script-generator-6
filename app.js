@@ -19,7 +19,7 @@ function MainApp() {
     regeneratingShot, regeneratingCharacter, generatingAvatar,
     progress, videoMinute, showingVideo, playingShot, editingPrompt, logs,
     canProceedToCharacters, canProceedToScript, canProceedToMinutes,
-    showPrompts, includeVideo
+    collapsedPrompts, includeStitchedFilm
   } = state;
 
   return createElement('div', { className: 'container' },
@@ -203,18 +203,18 @@ function MainApp() {
           style: { background: 'var(--primary-color)' }
         }, minuteLoading ? 'Generating Sequence...' : 'Auto-Generate Remaining'),
         
-        minutes.filter(Boolean).length > 0 && createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'center' } },
-          createElement('label', { style: { color: 'var(--neon-cyan)', fontSize: '0.9rem', cursor: 'pointer' } },
+        minutes.filter(Boolean).length > 0 && createElement('div', { style: { display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'center', width: '100%' } },
+          createElement('label', { style: { color: 'var(--neon-cyan)', display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer' } },
             createElement('input', {
               type: 'checkbox',
-              checked: includeVideo,
-              onChange: (e) => setters.setIncludeVideo(e.target.checked),
-              style: { marginRight: '8px' }
+              checked: includeStitchedFilm,
+              onChange: (e) => setters.setIncludeStitchedFilm(e.target.checked),
+              style: { cursor: 'pointer' }
             }),
-            'Include Final Stitched Film'
+            'Include final stitched film in pitch deck'
           ),
           createElement('button', {
-            onClick: actions.exportPitchDeck,
+            onClick: () => actions.exportPitchDeck(includeStitchedFilm),
             disabled: loading,
             className: 'export-button'
           }, loading ? 'Exporting...' : 'Download Pitch Deck')
@@ -224,14 +224,7 @@ function MainApp() {
 
     // Results
     minutes.filter(Boolean).length > 0 && createElement('div', { className: 'minutes-container' },
-      createElement('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' } },
-        createElement('h2', null, 'Storyboard Results'),
-        createElement('button', {
-          onClick: () => setters.setShowPrompts(!showPrompts),
-          className: 'small-button',
-          style: { background: 'var(--neon-cyan)', color: '#000' }
-        }, showPrompts ? 'Hide Prompts' : 'Show Prompts')
-      ),
+      createElement('h2', null, 'Storyboard Results'),
       minutes.map((minute, mIndex) =>
         minute && createElement('div', { key: mIndex, className: 'minute' },
           createElement('div', { className: 'minute-header', style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center' } },
@@ -264,7 +257,22 @@ function MainApp() {
                 shot.imageUrl 
                   ? createElement('div', null,
                       createElement('div', { className: 'shot-image' }, createElement('img', { src: shot.imageUrl })),
-                      showPrompts && shot.prompt && createElement('div', { className: 'shot-prompt' }, shot.prompt)
+                      shot.prompt && createElement('div', null,
+                        createElement('button', {
+                          onClick: () => {
+                            const key = `${mIndex}_${sIndex}`;
+                            setters.setCollapsedPrompts(prev => {
+                              const next = new Set(prev);
+                              if (next.has(key)) next.delete(key);
+                              else next.add(key);
+                              return next;
+                            });
+                          },
+                          className: 'small-button',
+                          style: { marginTop: '10px', width: '100%' }
+                        }, collapsedPrompts.has(`${mIndex}_${sIndex}`) ? '▼ Show Prompt' : '▲ Hide Prompt'),
+                        !collapsedPrompts.has(`${mIndex}_${sIndex}`) && createElement('div', { className: 'shot-prompt' }, shot.prompt)
+                      )
                     )
                   : createElement('div', { className: 'loading' }, '...')
               )

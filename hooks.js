@@ -43,6 +43,8 @@ export function useAppLogic() {
   const [playingShot, setPlayingShot] = useState(null);
   const [editingPrompt, setEditingPrompt] = useState(null);
   const [logs, setLogs] = useState([]);
+  const [collapsedPrompts, setCollapsedPrompts] = useState(new Set());
+  const [includeStitchedFilm, setIncludeStitchedFilm] = useState(false);
 
   const addLog = (message) => {
     const time = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute:'2-digit', second:'2-digit' });
@@ -466,13 +468,12 @@ export function useAppLogic() {
     input.click();
   };
 
-  const exportPitchDeck = async (includeVideoParam) => {
+  const exportPitchDeck = async (includeStitchedFilm) => {
     setLoading(true); showProgress('Packaging pitch deck...', 10);
     try {
       await exportDeck({
         movieTitle, plot, genreIdea, eraSetting, photoStyle, minutesToExtract,
-        characterProfiles, extrasProfiles, finalScript, minutes, imageBlobs, setImageBlobs,
-        includeVideo: includeVideoParam
+        characterProfiles, extrasProfiles, finalScript, minutes, imageBlobs, setImageBlobs, includeStitchedFilm
       });
       showProgress('Download ready', 100); hideProgress();
     } catch (e) {
@@ -496,9 +497,6 @@ export function useAppLogic() {
   const canProceedToScript = characterProfiles.length > 0;
   const canProceedToMinutes = finalScript && characterProfiles.length > 0;
 
-  const [includeVideo, setIncludeVideo] = useState(false);
-  const [showPrompts, setShowPrompts] = useState(true);
-
   return {
     state: {
       movieTitle, plot, genreIdea, eraSetting, photoStyle, minutesToExtract,
@@ -506,15 +504,16 @@ export function useAppLogic() {
       loading, characterLoading, scriptLoading, minuteLoading, currentMinute, step,
       regeneratingShot, regeneratingCharacter, generatingAvatar,
       progress, videoMinute, showingVideo, playingShot, editingPrompt, logs,
-      canProceedToCharacters, canProceedToScript, canProceedToMinutes, includeVideo, showPrompts
+      canProceedToCharacters, canProceedToScript, canProceedToMinutes,
+      collapsedPrompts, includeStitchedFilm
     },
     setters: {
       setMovieTitle, setPlot, setGenreIdea, setEraSetting, setPhotoStyle, setMinutesToExtract,
-      setStep, setShowingVideo, setPlayingShot, setEditingPrompt, setVideoMinute
+      setStep, setShowingVideo, setPlayingShot, setEditingPrompt, setVideoMinute, setCollapsedPrompts, setIncludeStitchedFilm
     },
     actions: {
       generateCharacterProfiles, generateScript, generateMinute, generateRemainingMinutes, regenerateShot,
-      exportPitchDeck: () => exportPitchDeck(includeVideo), handleUploadFaceRef, openPromptEditor, generateVideo, generateAllVideosForMinute
+      exportPitchDeck, handleUploadFaceRef, openPromptEditor, generateVideo, generateAllVideosForMinute
     }
   };
 }
