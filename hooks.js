@@ -43,7 +43,7 @@ export function useAppLogic() {
   const [playingShot, setPlayingShot] = useState(null);
   const [editingPrompt, setEditingPrompt] = useState(null);
   const [logs, setLogs] = useState([]);
-  const [collapsedPrompts, setCollapsedPrompts] = useState(new Set());
+  const [expandedPrompts, setExpandedPrompts] = useState(new Set());
   const [includeStitchedFilm, setIncludeStitchedFilm] = useState(false);
 
   const addLog = (message) => {
@@ -505,11 +505,11 @@ export function useAppLogic() {
       regeneratingShot, regeneratingCharacter, generatingAvatar,
       progress, videoMinute, showingVideo, playingShot, editingPrompt, logs,
       canProceedToCharacters, canProceedToScript, canProceedToMinutes,
-      collapsedPrompts, includeStitchedFilm
+      expandedPrompts, includeStitchedFilm
     },
     setters: {
       setMovieTitle, setPlot, setGenreIdea, setEraSetting, setPhotoStyle, setMinutesToExtract,
-      setStep, setShowingVideo, setPlayingShot, setEditingPrompt, setVideoMinute, setCollapsedPrompts, setIncludeStitchedFilm
+      setStep, setShowingVideo, setPlayingShot, setEditingPrompt, setVideoMinute, setExpandedPrompts, setIncludeStitchedFilm
     },
     actions: {
       generateCharacterProfiles, generateScript, generateMinute, generateRemainingMinutes, regenerateShot,

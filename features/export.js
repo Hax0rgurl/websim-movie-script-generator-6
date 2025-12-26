@@ -425,7 +425,7 @@ export async function exportPitchDeck({
         ${shot.prompt ? `
         <div class="collapsible-prompt">
             <button class="prompt-toggle" id="btn-${minute}-${shot.shotNumber}" onclick="togglePrompt('${minute}-${shot.shotNumber}')">▼ Show Prompt</button>
-            <div id="prompt-${minute}-${shot.shotNumber}" class="prompt-content collapsed">${String(shot.prompt || '').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+            <div id="prompt-${minute}-${shot.shotNumber}" class="prompt-content collapsed">${String(shot.prompt || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;')}</div>
         </div>
         ` : ''}
     </div>

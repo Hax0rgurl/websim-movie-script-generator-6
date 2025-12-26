@@ -19,7 +19,7 @@ function MainApp() {
     regeneratingShot, regeneratingCharacter, generatingAvatar,
     progress, videoMinute, showingVideo, playingShot, editingPrompt, logs,
     canProceedToCharacters, canProceedToScript, canProceedToMinutes,
-    collapsedPrompts, includeStitchedFilm
+    expandedPrompts, includeStitchedFilm
   } = state;
 
   return createElement('div', { className: 'container' },
@@ -261,7 +261,7 @@ function MainApp() {
                         createElement('button', {
                           onClick: () => {
                             const key = `${mIndex}_${sIndex}`;
-                            setters.setCollapsedPrompts(prev => {
+                            setters.setExpandedPrompts(prev => {
                               const next = new Set(prev);
                               if (next.has(key)) next.delete(key);
                               else next.add(key);
@@ -270,8 +270,8 @@ function MainApp() {
                           },
                           className: 'small-button',
                           style: { marginTop: '10px', width: '100%' }
-                        }, collapsedPrompts.has(`${mIndex}_${sIndex}`) ? '▼ Show Prompt' : '▲ Hide Prompt'),
-                        !collapsedPrompts.has(`${mIndex}_${sIndex}`) && createElement('div', { className: 'shot-prompt' }, shot.prompt)
+                        }, expandedPrompts.has(`${mIndex}_${sIndex}`) ? '▲ Hide Prompt' : '▼ Show Prompt'),
+                        expandedPrompts.has(`${mIndex}_${sIndex}`) && createElement('div', { className: 'shot-prompt' }, shot.prompt)
                       )
                     )
                   : createElement('div', { className: 'loading' }, '...')
