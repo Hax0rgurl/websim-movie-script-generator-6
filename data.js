@@ -22,13 +22,26 @@ export const room = new WebsimSocket({
 });
 
 export async function saveProjectState(currentState) {
+  if (!currentState.movieTitle || typeof currentState.movieTitle !== 'string') {
+    console.warn('Skipping save: invalid movieTitle');
+    return;
+  }
+  
   const id = currentState.movieTitle.replace(/\s+/g, '_').toLowerCase();
-  if (!id) return;
+  if (!id) {
+    console.warn('Skipping save: empty id after sanitization');
+    return;
+  }
 
-  await room.collection('project_v2').upsert({
-    id: id,
-    ...currentState
-  });
+  try {
+    await room.collection('project_v2').upsert({
+      id: id,
+      ...currentState
+    });
+  } catch (error) {
+    console.error('Failed to save project state:', error);
+    // Don't throw - allow app to continue even if save fails
+  }
 }
 
 export async function loadProjectState(movieTitle) {
