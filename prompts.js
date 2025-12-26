@@ -15,7 +15,7 @@ Rules:
 1) STYLE FIRST: begin with photoStyle; add precise cinematography/lighting.
 2) SCENE COMPOSITION: camera, angle, lens, lighting, depth of field.
 3) LOCATION LOCK (CRITICAL): specify ONE definitive location; preserve layout, furniture, windows, signage, palette, lighting across shots in this location.
-4) CHARACTER LOCK (ABSOLUTE): for EACH character include a sheet with immutable physical features and WARDROBE LOCK; perfectly replicate reference face/hair/build.
+4) CHARACTER LOCK (ABSOLUTE): for EACH character include a sheet with immutable physical features and WARDROBE LOCK; CRITICAL: Reference images of characters are provided - the generated image MUST EXACTLY MATCH the faces, hair, body type, and features shown in these reference images. Replicate every detail from the reference images precisely.
 5) ${continuityInstruction}
 6) OBJECTS LOCK: enumerate every prop/item characters hold/wear/use in this shot; include exact names and placements.
 7) QUALITY: photorealistic, hyperdetailed, filmic color, sharp focus. FORBIDDEN: text/dialogue on screen.

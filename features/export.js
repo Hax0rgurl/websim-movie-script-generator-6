@@ -325,30 +325,87 @@ export async function exportPitchDeck({
   if (includeStitchedFilm) {
     // Collect all video URLs or use images
     const allShots = minutes.flatMap((m, mIdx) => 
-      (m?.shots || []).map(s => ({ ...s, minuteIndex: mIdx }))
+      (m?.shots || []).map(s => ({ ...s, minuteIndex: mIdx, shotNumber: s.shotNumber }))
     ).filter(s => s.imageUrl);
 
-    let finalVideoUrl = null;
-
-    // Check if we have actual videos to stitch
+    // Check if we have actual videos to include
     const videoShots = allShots.filter(s => s.videoUrl);
     
-    if (videoShots.length > 0 && videoShots.length === allShots.length) {
-      // All shots have videos - for now, use the first one as representative
-      // In a real implementation, this would stitch them together server-side
-      finalVideoUrl = videoShots[0].videoUrl;
-    }
-
-    if (finalVideoUrl) {
-      deckHTML += `
+    if (videoShots.length > 0) {
+      // Download all videos and add to ZIP
+      const videoFolder = zip.folder("videos");
+      let videoHTML = `
 <div id="final-video-container">
-    <h2>Final Film</h2>
-    <video controls autoplay loop>
-        <source src="${finalVideoUrl}" type="video/mp4">
-        Your browser does not support the video tag.
-    </video>
-</div>
+    <h2>Final Film Sequence</h2>
+    <div id="video-player-container">
 `;
+      
+      for (let i = 0; i < videoShots.length; i++) {
+        const shot = videoShots[i];
+        try {
+          const videoResponse = await fetch(shot.videoUrl);
+          const videoBlob = await videoResponse.blob();
+          const videoFileName = `shot_${shot.minuteIndex + 1}_${shot.shotNumber}.mp4`;
+          videoFolder.file(videoFileName, videoBlob);
+          
+          videoHTML += `
+        <video id="video-${i}" ${i === 0 ? 'controls autoplay' : ''} style="width:100%;max-width:1200px;display:${i === 0 ? 'block' : 'none'};border:2px solid var(--neon-cyan);box-shadow:0 0 30px rgba(0,255,255,0.3);margin:20px auto;">
+            <source src="videos/${videoFileName}" type="video/mp4">
+        </video>
+`;
+        } catch (e) {
+          console.warn(`Failed to download video for shot ${i}:`, e);
+        }
+      }
+      
+      videoHTML += `
+        <div style="text-align:center;margin-top:20px;">
+            <button id="prev-btn" style="padding:10px 20px;margin:5px;background:var(--accent-color);color:white;border:2px solid var(--neon-cyan);cursor:pointer;font-family:'Courier New',monospace;">◀ Previous</button>
+            <span id="shot-counter" style="color:var(--neon-cyan);margin:0 20px;">Shot 1/${videoShots.length}</span>
+            <button id="next-btn" style="padding:10px 20px;margin:5px;background:var(--accent-color);color:white;border:2px solid var(--neon-cyan);cursor:pointer;font-family:'Courier New',monospace;">Next ▶</button>
+        </div>
+    </div>
+</div>
+<script>
+let currentVideo = 0;
+const totalVideos = ${videoShots.length};
+const videos = Array.from({length: totalVideos}, (_, i) => document.getElementById('video-' + i));
+
+function showVideo(index) {
+    videos.forEach((v, i) => {
+        if (v) {
+            v.style.display = i === index ? 'block' : 'none';
+            if (i === index) v.play();
+            else v.pause();
+        }
+    });
+    document.getElementById('shot-counter').textContent = 'Shot ' + (index + 1) + '/' + totalVideos;
+}
+
+document.getElementById('prev-btn').onclick = () => {
+    currentVideo = (currentVideo - 1 + totalVideos) % totalVideos;
+    showVideo(currentVideo);
+};
+
+document.getElementById('next-btn').onclick = () => {
+    currentVideo = (currentVideo + 1) % totalVideos;
+    showVideo(currentVideo);
+};
+
+videos.forEach((video, index) => {
+    if (video) {
+        video.onended = () => {
+            if (index < totalVideos - 1) {
+                currentVideo = index + 1;
+                showVideo(currentVideo);
+            }
+        };
+    }
+});
+</script>
+`;
+      
+      deckHTML += videoHTML;
     }
   }
 

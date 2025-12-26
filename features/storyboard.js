@@ -86,8 +86,9 @@ export async function generateImageForShot({
 
       if (charDetail) {
         characterSheet.push(buildCharacterSpec(charDetail));
-        const refUrl = (!charDetail.isExtra && (charDetail.faceRefUrl || charDetail.avatarUrl)) ? (charDetail.faceRefUrl || charDetail.avatarUrl) : null;
-        if (refUrl) {
+        // ALWAYS use avatar/faceRef for main characters to ensure consistency
+        const refUrl = charDetail.faceRefUrl || charDetail.avatarUrl;
+        if (refUrl && !charDetail.isExtra) {
           character_ref_urls.push(refUrl);
         }
       }
