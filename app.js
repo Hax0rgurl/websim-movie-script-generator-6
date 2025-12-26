@@ -121,14 +121,16 @@ function MainApp() {
             createElement('div', { className: 'character-name' }, char.name),
             createElement('div', { className: 'character-detail' },
               createElement('strong', null, 'Physical: '),
-              char.physical ? (
-                char.physical.species 
+              (() => {
+                if (!char.physical) return 'Generating...';
+                const details = char.physical.species 
                   ? [
                       char.physical.species && char.physical.species !== 'N/A' ? char.physical.species : null,
                       char.physical.breed && char.physical.breed !== 'N/A' ? char.physical.breed : null,
                       char.physical.age && char.physical.age !== 'N/A' ? `${char.physical.age}` : null,
                       char.physical.coloring && char.physical.coloring !== 'N/A' ? char.physical.coloring : null,
-                      char.physical.size && char.physical.size !== 'N/A' ? char.physical.size : null
+                      char.physical.size && char.physical.size !== 'N/A' ? char.physical.size : null,
+                      char.physical.markings && char.physical.markings !== 'N/A' ? char.physical.markings : null
                     ].filter(Boolean).join(', ')
                   : [
                       char.physical.age && char.physical.age !== 'N/A' ? `${char.physical.age}yr` : null,
@@ -136,8 +138,9 @@ function MainApp() {
                       char.physical.hair && char.physical.hair !== 'N/A' ? char.physical.hair : null,
                       char.physical.eyes && char.physical.eyes !== 'N/A' ? char.physical.eyes : null,
                       char.physical.bodyType && char.physical.bodyType !== 'N/A' ? char.physical.bodyType : null
-                    ].filter(Boolean).join(', ')
-              ) : 'Details pending...'
+                    ].filter(Boolean).join(', ');
+                return details || 'Incomplete data';
+              })()
             ),
             createElement('div', { className: 'character-detail' },
               createElement('strong', null, char.physical?.species ? 'Accessories: ' : 'Wardrobe: '),

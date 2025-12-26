@@ -68,21 +68,32 @@ Make the new profile more detailed and visually descriptive. Do not change the n
       ? `Current characters are already defined: ${JSON.stringify(characterProfiles.map(p => p.name))}. If the script introduces new characters, create profiles for them. If the script contains characters from the existing list, you can either ignore them or refine their profiles based on the script's context. The script is the source of truth for characters.`
       : ``;
 
+    // Detect if story involves animals/creatures
+    const storyText = `${movieTitle} ${plot}`.toLowerCase();
+    const animalKeywords = ['cat', 'dog', 'animal', 'creature', 'dragon', 'wolf', 'bear', 'lion', 'tiger', 'bird', 'fish', 'horse', 'pet', 'beast', 'monster', 'rabbit', 'fox', 'deer', 'elephant', 'giraffe', 'monkey', 'ape', 'dinosaur', 'lizard', 'snake', 'owl', 'eagle', 'raven', 'crow', 'parrot', 'penguin', 'dolphin', 'whale', 'shark', 'octopus', 'spider', 'insect', 'alien', 'robot', 'android', 'cyborg'];
+    const isAnimalStory = animalKeywords.some(keyword => storyText.includes(keyword));
+
+    const characterTypeInstruction = isAnimalStory 
+      ? `CRITICAL: This story features NON-HUMAN characters (animals, creatures, etc.). You MUST create character profiles using the ANIMAL/NON-HUMAN schema with species, breed, coloring, markings, features, and build. DO NOT use human physical attributes like sex, hair, eyes for animals.`
+      : `Based on the story context, determine if characters should be human or non-human, and use the appropriate schema.`;
+
     systemPromptContent = `You are a world-class casting director and character designer. Create hyper-detailed character profiles for a ${genreIdea} movie set in ${eraSetting}.
 Output MUST be {"characters":[...], "extras":[...]}.
 
-IMPORTANT: If characters are non-human (animals, creatures, fantasy beings, etc.), adapt the schema accordingly:
-- For HUMAN characters: use { age, sex, hair, eyes, nose, mouth, body, bodyType }
-- For ANIMAL/NON-HUMAN characters: use { species, breed, age, size, coloring, markings, features, build }
+${characterTypeInstruction}
+
+Schema rules:
+- For HUMAN characters: physical { age, sex, hair, eyes, nose, mouth, body, bodyType }
+- For ANIMAL/NON-HUMAN characters: physical { species, breed, age, size, coloring, markings, features, build }
 
 For "characters": primary cast with:
  - name
- - physical: appropriate fields based on character type (see above). Be precise and immutable.
+ - physical: appropriate fields based on character type (see above). Be precise and immutable. ALL fields must be filled.
  - clothing: { description } - simple text description of any worn items, collars, accessories, or "none" if not applicable
  - personality
  - role
 For "extras": create 4-8 consistent, reusable extras with the same schema; add field isExtra: true.
-CRITICAL: Use concrete specifics to ensure visual consistency. Adapt fields to the character type. Return ONLY JSON.`;
+CRITICAL: Use concrete specifics to ensure visual consistency. Fill ALL physical fields completely. Return ONLY JSON.`;
 
     userPromptContent = `Movie: ${movieTitle}
 Plot: ${plot}
