@@ -2,30 +2,36 @@
 import { wsChat } from './utils.js';
 
 export async function nanoBananaVisualPrompt({ movieTitle, genreIdea, eraSetting, photoStyle, shot, characterSheet, continuityImageUrl, shotObjects }) {
-  const continuityInstruction = continuityImageUrl
-    ? "5.  **Scene Continuity (CRITICAL):** A reference image from the immediately preceding shot is provided. Maintain the overall composition, lighting, environment, and character appearances from this reference as a direct visual baseline. The current action should be a logical continuation from this previous shot."
-    : "5.  **Action:** Describe the action of the scene. Be concise and visual. Remove all non-visual elements like dialogue, sounds, or internal thoughts.";
+  const characterInstructions = characterSheet && characterSheet.length > 0
+    ? `Characters in this shot (match these descriptions exactly): ${characterSheet.join('\n')}`
+    : '';
 
   const completion = await wsChat({
     messages: [
       {
         role: "system",
-        content: `You are an expert prompt engineer for the Gemini 2.5 Flash image generation model. Convert a scene description into a single, dense, visual-only prompt using the NANO BANANA methodology to LOCK: location, character features, wardrobe, and objects.
-Rules:
-1) STYLE FIRST: begin with photoStyle; add precise cinematography/lighting.
-2) SCENE COMPOSITION: camera, angle, lens, lighting, depth of field.
-3) LOCATION LOCK (CRITICAL): specify ONE definitive location; preserve layout, furniture, windows, signage, palette, lighting across shots in this location.
-4) CHARACTER LOCK (ABSOLUTE): for EACH character include a sheet with immutable physical features and WARDROBE LOCK; CRITICAL: Reference images of characters are provided - the generated image MUST EXACTLY MATCH the faces, hair, body type, and features shown in these reference images. Replicate every detail from the reference images precisely.
-5) ${continuityInstruction}
-6) OBJECTS LOCK: enumerate every prop/item characters hold/wear/use in this shot; include exact names and placements.
-7) QUALITY: photorealistic, hyperdetailed, filmic color, sharp focus. FORBIDDEN: text/dialogue on screen.
-SIGNATURE: end with token "NANO BANANA".
-Output ONLY JSON: {"prompt":"<your_prompt>"}`
+        content: `You are an expert visual prompt engineer. Create a clear, detailed image generation prompt.
+
+Focus on:
+1. Visual style: ${photoStyle}, cinematic lighting
+2. Camera: ${shot.camera}
+3. Location: ${shot.environment} - be specific about the setting
+4. Characters: If character descriptions are provided, match them EXACTLY - their physical features, clothing, everything
+5. Action: ${shot.action} - only visual elements, no dialogue
+${shotObjects && shotObjects.length > 0 ? `6. Props/Objects: ${shotObjects.join(', ')}` : ''}
+
+Keep the prompt clear and concrete. Output ONLY JSON: {"prompt":"<your_prompt>"}`
       },
-      { role: "user", content: JSON.stringify({ movieTitle, genreIdea, eraSetting, photoStyle, shot, characterSheet, continuityImageUrl, objects: shotObjects || [] }) }
+      { 
+        role: "user", 
+        content: `Create a prompt for: ${genreIdea} film set in ${eraSetting}
+${characterInstructions}
+Scene: ${shot.camera} of ${shot.action} in ${shot.environment}` 
+      }
     ],
     json: true
   });
+  
   const { prompt } = JSON.parse(completion.content || '{"prompt":""}');
   return prompt;
 }
