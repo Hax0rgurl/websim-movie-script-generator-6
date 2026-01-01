@@ -1,6 +1,19 @@
 // Database and persistence
 import { WebsimSocket } from '@websim/websim-socket';
 
+export const PHOTO_STYLES = [
+  { value: 'cinematic', label: 'Cinematic' },
+  { value: 'vhs-aesthetic', label: 'VHS Aesthetic' },
+  { value: 'retro', label: 'Retro' },
+  { value: 'animation', label: 'Animation' },
+  { value: 'manga', label: 'Manga' },
+  { value: 'retro-futuristic', label: 'Retro Futuristic' },
+  { value: 'steampunk', label: 'Steampunk' },
+  { value: 'bioluminescent', label: 'Bioluminescent' },
+  { value: 'noir', label: 'Noir' },
+  { value: 'cyberpunk', label: 'Cyberpunk' }
+];
+
 export const room = new WebsimSocket({
   schema: {
     project_v2: {

@@ -4,6 +4,7 @@ import { Player } from '@websim/remotion/player';
 import { SingleShotComposition, StoryboardComposition } from './features/video.js';
 import { createTimeline } from './features/render.js';
 import { useAppLogic } from './hooks.js';
+import { PHOTO_STYLES } from './data.js';
 
 window.React = React;
 window.ReactDOM = { createRoot };
@@ -78,8 +79,8 @@ function MainApp() {
             value: photoStyle,
             onChange: (e) => setters.setPhotoStyle(e.target.value)
           },
-            ['cinematic','vhs-aesthetic','retro','animation','manga','retro-futuristic','steampunk','bioluminescent','noir','cyberpunk'].map(s => 
-               createElement('option', { key: s, value: s }, s.charAt(0).toUpperCase() + s.slice(1))
+            PHOTO_STYLES.map(style => 
+               createElement('option', { key: style.value, value: style.value }, style.label)
             )
           )
         ),
